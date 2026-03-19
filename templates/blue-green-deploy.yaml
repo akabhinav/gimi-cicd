@@ -1,0 +1,61 @@
+version: "1"
+name: blue-green-deploy
+
+variables:
+  app_name: my-app
+  docker_registry: ghcr.io/myorg
+  docker_tag: ${GIMI_GIT_SHA_SHORT}
+
+environments:
+  staging:
+    variables:
+      cluster: staging-cluster
+      namespace: staging
+    requires_approval: false
+  prod:
+    variables:
+      cluster: prod-cluster
+      namespace: production
+    requires_approval: true
+
+stages:
+  - name: build
+    steps:
+      - name: compile
+        type: shell
+        run: echo "Building ${app_name}..."
+
+  - name: deploy-staging
+    depends_on: [build]
+    environment: staging
+    strategy:
+      type: blue-green
+      swap_on_success: true
+    steps:
+      - name: deploy
+        type: shell
+        run: echo "Deploying to ${namespace} on ${cluster}..."
+      - name: smoke-test
+        type: shell
+        run: echo "Running smoke tests..."
+
+  - name: prod-approval
+    depends_on: [deploy-staging]
+    type: approval
+    approvers:
+      message: "${app_name}:${docker_tag} is ready for production. Approve?"
+    timeout: 24h
+
+  - name: deploy-prod
+    depends_on: [prod-approval]
+    environment: prod
+    strategy:
+      type: blue-green
+      swap_on_success: true
+    steps:
+      - name: deploy
+        type: shell
+        run: echo "Deploying to ${namespace} on ${cluster}..."
+      - name: verify
+        type: shell
+        run: echo "Verifying production deployment..."

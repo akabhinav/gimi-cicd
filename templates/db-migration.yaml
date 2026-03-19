@@ -1,0 +1,45 @@
+version: "1"
+name: db-migration
+
+variables:
+  db_host: localhost
+  db_port: "5432"
+  db_name: app
+
+secrets:
+  DB_PASSWORD:
+    from: env
+
+stages:
+  - name: validate
+    steps:
+      - name: check-migrations
+        type: shell
+        run: echo "Validating migration files..."
+
+  - name: backup
+    depends_on: [validate]
+    steps:
+      - name: dump-db
+        type: shell
+        run: echo "Creating database backup..."
+        timeout: 10m
+
+  - name: migrate
+    depends_on: [backup]
+    on_failure: abort
+    steps:
+      - name: apply-migrations
+        type: shell
+        run: echo "Applying migrations to ${db_host}:${db_port}/${db_name}..."
+      - name: verify-schema
+        type: shell
+        run: echo "Verifying schema..."
+
+  - name: notify
+    depends_on: [migrate]
+    run_on: always
+    steps:
+      - name: report
+        type: shell
+        run: echo "Migration ${GIMI_PIPELINE_STATUS}"

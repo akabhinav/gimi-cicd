@@ -1,0 +1,31 @@
+version: "1"
+name: basic-ci
+
+variables:
+  app_name: my-app
+
+stages:
+  - name: build
+    steps:
+      - name: compile
+        type: shell
+        run: echo "Building ${app_name}..."
+        timeout: 10m
+
+  - name: test
+    depends_on: [build]
+    steps:
+      - name: unit-tests
+        type: shell
+        run: echo "Running unit tests..."
+        timeout: 5m
+
+  - name: lint
+    parallel_with: test
+    steps:
+      - name: format-check
+        type: shell
+        run: echo "Checking formatting..."
+      - name: lint-check
+        type: shell
+        run: echo "Running linter..."

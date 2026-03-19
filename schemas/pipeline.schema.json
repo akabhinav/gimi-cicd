@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Gimi Pipeline",
+  "description": "Schema for gimi-pipeline.yaml",
+  "type": "object",
+  "required": ["version", "name", "stages"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "enum": ["1"],
+      "description": "Pipeline schema version"
+    },
+    "name": {
+      "type": "string",
+      "description": "Pipeline name"
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "User-defined variables"
+    },
+    "secrets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["from"],
+        "properties": {
+          "from": { "type": "string", "enum": ["env", "file"] },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "environments": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "variables": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "requires_approval": { "type": "boolean", "default": false },
+          "freeze_windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cron": { "type": "string" },
+                "start": { "type": "string" },
+                "end": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": { "type": "string", "enum": ["git", "cron", "webhook"] },
+          "events": { "type": "array", "items": { "type": "string" } },
+          "branches": { "type": "array", "items": { "type": "string" } },
+          "paths": {
+            "type": "object",
+            "properties": {
+              "include": { "type": "array", "items": { "type": "string" } },
+              "exclude": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "schedule": { "type": "string" },
+          "timezone": { "type": "string" },
+          "secret": { "type": "string" }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "parallel_with": { "type": "string" },
+          "environment": { "type": "string" },
+          "type": { "type": "string", "enum": ["standard", "approval"] },
+          "on_failure": {
+            "oneOf": [
+              { "type": "string", "enum": ["abort", "skip"] },
+              {
+                "type": "object",
+                "required": ["retry"],
+                "properties": {
+                  "retry": {
+                    "type": "object",
+                    "properties": {
+                      "count": { "type": "integer" },
+                      "delay": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "run_on": { "type": "string", "enum": ["on_success", "on_failure", "always"] },
+          "timeout": { "type": "string" },
+          "strategy": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string", "enum": ["blue-green", "canary", "rolling"] },
+              "swap_on_success": { "type": "boolean" },
+              "increments": { "type": "array", "items": { "type": "integer" } },
+              "interval": { "type": "string" },
+              "rollback_on_failure": { "type": "boolean" },
+              "max_unavailable": { "type": "integer" }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string", "enum": ["shell", "docker"] },
+                "run": { "type": "string" },
+                "timeout": { "type": "string" },
+                "working_dir": { "type": "string" },
+                "env": { "type": "object", "additionalProperties": { "type": "string" } },
+                "dockerfile": { "type": "string" },
+                "image": { "type": "string" },
+                "tags": { "type": "array", "items": { "type": "string" } },
+                "build_args": { "type": "object", "additionalProperties": { "type": "string" } }
+              }
+            }
+          },
+          "approvers": {
+            "type": "object",
+            "properties": {
+              "message": { "type": "string" },
+              "notify": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "channel": { "type": "string" },
+                    "webhook": { "type": "string" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

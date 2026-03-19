@@ -1,0 +1,18 @@
+[package]
+name = "gimi-notify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Notification dispatch for gimi-cicd"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+colored = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

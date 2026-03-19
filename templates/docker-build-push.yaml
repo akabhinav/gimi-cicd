@@ -1,0 +1,45 @@
+version: "1"
+name: docker-build-push
+
+variables:
+  app_name: my-app
+  docker_registry: ghcr.io/myorg
+  docker_tag: ${GIMI_GIT_SHA_SHORT}
+
+secrets:
+  DOCKER_PASSWORD:
+    from: env
+
+stages:
+  - name: build
+    steps:
+      - name: compile
+        type: shell
+        run: echo "Building application..."
+        timeout: 10m
+
+  - name: test
+    depends_on: [build]
+    steps:
+      - name: unit-tests
+        type: shell
+        run: echo "Running tests..."
+        timeout: 5m
+
+  - name: docker
+    depends_on: [test]
+    steps:
+      - name: build-image
+        type: docker
+        dockerfile: Dockerfile
+        image: ${docker_registry}/${app_name}
+        tags:
+          - ${docker_tag}
+          - latest
+        build_args:
+          PROFILE: release
+      - name: push-image
+        type: shell
+        run: |
+          echo ${secrets.DOCKER_PASSWORD} | docker login ghcr.io -u gimi --password-stdin
+          docker push ${docker_registry}/${app_name}:${docker_tag}

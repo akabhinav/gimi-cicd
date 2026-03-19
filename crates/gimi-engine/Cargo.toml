@@ -1,0 +1,32 @@
+[package]
+name = "gimi-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pipeline execution engine for gimi-cicd"
+
+[dependencies]
+gimi-core = { path = "../gimi-core" }
+gimi-notify = { path = "../gimi-notify" }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+petgraph = { workspace = true }
+bollard = { workspace = true }
+sqlx = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+handlebars = { workspace = true }
+glob = { workspace = true }
+which = { workspace = true }
+dialoguer = { workspace = true }
+reqwest = { workspace = true }
+sha2 = { workspace = true }
+directories = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true }
